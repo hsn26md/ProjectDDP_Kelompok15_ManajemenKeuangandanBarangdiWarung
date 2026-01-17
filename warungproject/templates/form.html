@@ -1,0 +1,176 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block title %}Manajemen Input/Output Barang{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    
+    <!-- BAGIAN 1: INPUT BARANG BARU -->
+    <div class="col-md-6">
+        <div class="card-modern p-4 h-100">
+            <div class="d-flex align-items-center gap-2 mb-4 text-primary-custom">
+                <span class="material-symbols-outlined fs-2">add_circle</span>
+                <h4 class="fw-bold mb-0">Tambah Barang Baru</h4>
+            </div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    {% if 'berhasil disimpan' in message.message %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'form_input' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action_type" value="tambah_baru">
+                
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Nama Barang</label>
+                    <input type="text" name="nama_barang" class="form-control" placeholder="Contoh: Beras Ramos 5kg" required>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-medium">Harga Modal</label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rp</span>
+                            <input type="number" name="harga_modal" class="form-control" placeholder="0" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-medium">Harga Jual</label>
+                        <div class="input-group">
+                            <span class="input-group-text">Rp</span>
+                            <input type="number" name="harga_jual" class="form-control" placeholder="0" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-medium">Stok Awal</label>
+                        <input type="number" name="stok_awal" class="form-control" placeholder="Unit" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-medium">Kategori</label>
+                        <select name="kategori" class="form-select">
+                            <option value="Sembako">Sembako</option>
+                            <option value="Minuman">Minuman</option>
+                            <option value="Pembersih">Pembersih</option>
+                            <option value="Perlengkapan">Perlengkapan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg shadow-sm">Simpan Barang Baru</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BAGIAN 2: UPDATE STOK (OUTPUT/JUAL) -->
+    <div class="col-md-6">
+        <div class="card-modern p-4 h-100 border-warning border-opacity-25 bg-warning bg-opacity-10">
+            <div class="d-flex align-items-center gap-2 mb-4 text-warning-emphasis">
+                <span class="material-symbols-outlined fs-2">edit_square</span>
+                <h4 class="fw-bold mb-0">Update Stok (Jual/Restock)</h4>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    {% if 'jual' in message.message or 'Restock' in message.message or 'dihapus' in message.message %}
+                    <div class="alert alert-info alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            <div class="alert alert-light border small">
+                <i class="fas fa-info-circle me-1"></i> Pilih barang yang sudah ada untuk menambah atau mengurangi stoknya.
+            </div>
+
+            <form method="POST" action="{% url 'form_input' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action_type" value="update_stok">
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Pilih Barang</label>
+                    <select name="barang_id" class="form-select" required>
+                        <option value="" selected disabled>-- Pilih Barang --</option>
+                        {% for item in barang_list %}
+                            <!-- request.GET.edit_id mengambil nilai dari URL ?edit_id=... -->
+                            <option value="{{ item.id }}" {% if request.GET.edit_id|add:"0" == item.id %}selected{% endif %}>
+                                {{ item.nama }} (Sisa: {{ item.stok }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Jenis Aksi</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="jenis_update" id="jual" value="keluar" checked>
+                            <label class="form-check-label text-danger fw-bold" for="jual">Barang Keluar (Jual)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="jenis_update" id="restock" value="masuk">
+                            <label class="form-check-label text-success fw-bold" for="restock">Barang Masuk (Restock)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Jumlah Unit</label>
+                    <input type="number" name="jumlah_update" class="form-control" placeholder="Contoh: 5" min="1" required>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-warning text-dark fw-bold btn-lg shadow-sm">Proses Update Stok</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- BAGIAN 3: HAPUS BARANG (DANGER ZONE) -->
+    <div class="col-12 mt-4">
+        <div class="card-modern p-4 border-danger border-opacity-50 bg-danger bg-opacity-10">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-2 text-danger">
+                    <span class="material-symbols-outlined fs-2">delete_forever</span>
+                    <div>
+                        <h4 class="fw-bold mb-0">Hapus Data Barang</h4>
+                        <small class="text-danger-emphasis">Barang yang dihapus tidak dapat dikembalikan.</small>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'form_input' %}" class="d-flex gap-2 align-items-center flex-grow-1 flex-md-grow-0" onsubmit="return confirm('Apakah Anda yakin ingin menghapus barang ini secara permanen?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="action_type" value="hapus_barang">
+                    
+                    <select name="barang_id" class="form-select border-danger text-danger" required style="min-width: 250px;">
+                        <option value="" selected disabled>-- Pilih Barang untuk Dihapus --</option>
+                        {% for item in barang_list %}
+                            <option value="{{ item.id }}" {% if request.GET.edit_id|add:"0" == item.id %}selected{% endif %}>
+                                {{ item.nama }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    
+                    <button type="submit" class="btn btn-danger text-nowrap">
+                        Hapus Permanen
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

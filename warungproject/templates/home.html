@@ -1,0 +1,185 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block title %}Home Dashboard{% endblock %}
+
+{% block content %}
+<!-- Section Header -->
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Ringkasan Warung</h2>
+        <p class="text-muted mb-0">Selamat datang, operasional hari ini berjalan lancar.</p>
+    </div>
+    
+    <!-- Shortcut Transaksi Baru -->
+    <div class="d-flex gap-2">
+        <a href="{% url 'keuangan' %}" class="btn btn-success d-flex align-items-center gap-2 px-3 shadow-sm">
+            <span class="material-symbols-outlined" style="font-size: 18px;">payments</span>
+            <span>Input Keuangan</span>
+        </a>
+        <a href="{% url 'form_input' %}" class="btn btn-primary d-flex align-items-center gap-2 px-3 shadow-sm" style="background-color: #059669; border-color: #059669;">
+            <span class="material-symbols-outlined" style="font-size: 18px;">add_box</span>
+            <span>Input Barang</span>
+        </a>
+    </div>
+</div>
+
+<!-- 1. CAROUSEL -->
+<div id="infoCarousel" class="carousel slide mb-5 shadow-sm rounded-4 overflow-hidden" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#infoCarousel" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#infoCarousel" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#infoCarousel" data-bs-slide-to="2"></button>
+    </div>
+    <div class="carousel-inner">
+        <!-- Slide 1 -->
+        <div class="carousel-item active" data-bs-interval="5000">
+            <img src="https://www.rajarak.id/wp-content/uploads/2024/05/Apa-itu-warung-kelontong-Madura.jpeg" class="d-block w-100" style="height: 320px; object-fit: cover; filter: brightness(0.6);" alt="Warung Banner">
+            <div class="carousel-caption d-none d-md-block" style="top: 50%; transform: translateY(-50%); bottom: auto;">
+                <h1 class="display-5 fw-bold mb-2">Manajemen Warung Modern</h1>
+                <p class="lead">Kelola stok barang dan arus kas keuangan dalam satu aplikasi terintegrasi.</p>
+                <a href="{% url 'gallery' %}" class="btn btn-primary mt-2" style="background-color: #059669; border: none;">Cek Stok Barang</a>
+            </div>
+        </div>
+        <!-- Slide 2 -->
+        <div class="carousel-item" data-bs-interval="5000">
+            <img src="https://images.unsplash.com/photo-1553413077-190dd305871c?q=80&w=1200&auto=format&fit=crop" class="d-block w-100" style="height: 320px; object-fit: cover; filter: brightness(0.6);" alt="Stok Banner">
+            <div class="carousel-caption d-none d-md-block" style="top: 50%; transform: translateY(-50%); bottom: auto;">
+                <h1 class="display-5 fw-bold mb-2"><span class="text-warning">Perhatian Stok!</span></h1>
+                <p class="lead">Sistem mendeteksi <strong>{{ jumlah_kritis|default:"0" }}</strong> barang dengan stok menipis. Segera lakukan restock.</p>
+                <a href="{% url 'gallery' %}" class="btn btn-warning text-dark fw-bold mt-2">Lihat Barang Kritis</a>
+            </div>
+        </div>
+        <!-- Slide 3 -->
+        <div class="carousel-item" data-bs-interval="5000">
+            <img src="https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?q=80&w=1200&auto=format&fit=crop" class="d-block w-100" style="height: 320px; object-fit: cover; filter: brightness(0.6);" alt="Keuangan Banner">
+            <div class="carousel-caption d-none d-md-block" style="top: 50%; transform: translateY(-50%); bottom: auto;">
+                <h1 class="display-5 fw-bold mb-2">Pantau Arus Kas</h1>
+                <p class="lead">Catat setiap pemasukan dan pengeluaran untuk pembukuan yang rapi.</p>
+                <a href="{% url 'keuangan' %}" class="btn btn-success mt-2">Input Keuangan</a>
+            </div>
+        </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#infoCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#infoCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </button>
+</div>
+
+<!-- 2. STATS CARDS -->
+<div class="row g-4 mb-4">
+    <!-- Card Uang Kas (Total Keuangan) -->
+    <div class="col-md-4">
+        <a href="{% url 'keuangan' %}" class="text-decoration-none">
+            <div class="card-modern p-4 h-100 position-relative overflow-hidden">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="icon-box bg-success-subtle text-success">
+                        <span class="material-symbols-outlined">account_balance_wallet</span>
+                    </div>
+                    <span class="text-muted fw-semibold">Saldo Kas Warung</span>
+                </div>
+                <h3 class="fw-bold mb-1 text-dark">Rp {{ total_saldo|default:"0" }}</h3>
+                <small class="text-success fw-bold">Klik untuk detail <span class="material-symbols-outlined align-middle fs-6">arrow_forward</span></small>
+            </div>
+        </a>
+    </div>
+
+    <!-- Card Aset Barang -->
+    <div class="col-md-4">
+        <a href="{% url 'gallery' %}" class="text-decoration-none">
+            <div class="card-modern p-4 h-100">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="icon-box bg-primary-subtle text-primary">
+                        <span class="material-symbols-outlined">inventory</span>
+                    </div>
+                    <span class="text-muted fw-semibold">Nilai Aset Barang</span>
+                </div>
+                <h3 class="fw-bold mb-1 text-dark">Rp {{ total_aset|default:"0" }}</h3>
+                <small class="text-primary fw-bold">Dari {{ jumlah_barang }} Jenis Barang</small>
+            </div>
+        </a>
+    </div>
+
+    <!-- Card Stok Kritis -->
+    <div class="col-md-4">
+        <a href="{% url 'gallery' %}" class="text-decoration-none">
+            <div class="card-modern p-4 h-100 border-danger border-opacity-25 bg-danger bg-opacity-10">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="icon-box bg-danger bg-opacity-25 text-danger">
+                        <span class="material-symbols-outlined">warning</span>
+                    </div>
+                    <span class="text-secondary fw-semibold">Stok Kritis</span>
+                </div>
+                <h3 class="fw-bold mb-1 text-danger">{{ jumlah_kritis|default:"0" }} Barang</h3>
+                <small class="text-danger fw-medium">Segera restock!</small>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- 3. ANALISIS & TRANSAKSI -->
+<div class="row g-4">
+    <!-- Grafik Analisis Keuangan (Kiri) -->
+    <div class="col-lg-8">
+        <div class="card-modern p-4 h-100">
+            <div class="d-flex justify-content-between mb-4">
+                <div>
+                    <h5 class="fw-bold mb-1">Analisis Arus Kas</h5>
+                    <p class="text-muted small mb-0">Pergerakan saldo minggu ini</p>
+                </div>
+                <div class="text-end">
+                    <h4 class="fw-bold text-success mb-0">Rp {{ total_saldo|default:"0" }}</h4>
+                    <small class="text-muted">Total Saldo</small>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-end" style="height: 200px; padding: 0 10px;">
+                <div class="text-center w-100"><div class="bar-container"><div class="bar bg-primary-custom" style="width: 12px; height: 40%; border-radius: 4px 4px 0 0;"></div></div><small class="text-muted d-block mt-2" style="font-size: 10px;">Sen</small></div>
+                <div class="text-center w-100"><div class="bar-container"><div class="bar bg-primary-custom" style="width: 12px; height: 65%; border-radius: 4px 4px 0 0;"></div></div><small class="text-muted d-block mt-2" style="font-size: 10px;">Sel</small></div>
+                <div class="text-center w-100"><div class="bar-container"><div class="bar bg-primary-custom" style="width: 12px; height: 30%; border-radius: 4px 4px 0 0;"></div></div><small class="text-muted d-block mt-2" style="font-size: 10px;">Rab</small></div>
+                <div class="text-center w-100"><div class="bar-container"><div class="bar bg-primary-custom" style="width: 12px; height: 85%; border-radius: 4px 4px 0 0;"></div></div><small class="text-muted d-block mt-2" style="font-size: 10px;">Kam</small></div>
+                <div class="text-center w-100"><div class="bar-container"><div class="bar bg-primary-custom" style="width: 12px; height: 50%; border-radius: 4px 4px 0 0;"></div></div><small class="text-muted d-block mt-2" style="font-size: 10px;">Jum</small></div>
+                <div class="text-center w-100"><div class="bar-container"><div class="bar bg-primary-custom" style="width: 12px; height: 75%; border-radius: 4px 4px 0 0;"></div></div><small class="text-muted d-block mt-2" style="font-size: 10px;">Sab</small></div>
+                <div class="text-center w-100"><div class="bar-container"><div class="bar bg-success" style="width: 12px; height: 90%; border-radius: 4px 4px 0 0;"></div></div><small class="text-muted d-block mt-2" style="font-size: 10px;">Min</small></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaksi Terakhir (Kanan) -->
+    <div class="col-lg-4">
+        <div class="card-modern p-4 h-100">
+            <h5 class="fw-bold mb-4">Transaksi Terakhir</h5>
+            
+            <div class="d-flex flex-column gap-3">
+                {% for trans in transaksi_list %}
+                <a href="{% url 'keuangan' %}" class="text-decoration-none text-dark">
+                    <div class="d-flex align-items-center gap-3 p-2 rounded hover-bg-light border-bottom border-light">
+                        <div class="icon-box {% if trans.jenis == 'Masuk' %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %}">
+                            <span class="material-symbols-outlined">{% if trans.jenis == 'Masuk' %}arrow_upward{% else %}arrow_downward{% endif %}</span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-0 text-truncate" style="max-width: 150px;">{{ trans.keterangan }}</h6>
+                            <small class="text-muted">{{ trans.tanggal }}</small>
+                        </div>
+                        <span class="{% if trans.jenis == 'Masuk' %}text-success{% else %}text-danger{% endif %} fw-bold">
+                            {% if trans.jenis == 'Masuk' %}+{% else %}-{% endif %}Rp {{ trans.jumlah }}
+                        </span>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="text-center text-muted py-3">
+                    Belum ada transaksi.
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-4 pt-3 border-top text-center">
+                <a href="{% url 'keuangan' %}" class="text-decoration-none text-primary-custom fw-bold small">
+                    Lihat Semua Laporan <span class="material-symbols-outlined align-middle" style="font-size: 16px;">arrow_forward</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

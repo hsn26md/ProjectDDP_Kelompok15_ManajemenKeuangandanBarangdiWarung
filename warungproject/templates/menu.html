@@ -1,0 +1,42 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary w-100 shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold me-4" href="{% url 'home' %}">
+            <i class="bi bi-shop"></i> WARUNG PROJECT
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainMenu">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" 
+                       href="{% url 'home' %}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}" 
+                       href="{% url 'about' %}">About</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'gallery' %}active{% endif %}" 
+                       href="{% url 'gallery' %}">Gallery (Stok)</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'contact' %}active{% endif %}" 
+                       href="{% url 'contact' %}">Contact</a>
+                </li>
+            </ul>
+
+            <form class="d-flex align-items-center me-3" role="search">
+                <input class="form-control form-control-sm me-2" type="search" placeholder="Cari Barang..." aria-label="Search">
+                <button class="btn btn-outline-light btn-sm" type="submit">Cari</button>
+            </form>
+
+            <a class="btn btn-warning btn-sm fw-bold" href="#">
+                Login
+            </a>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,95 @@
+{% extends 'index.html' %}
+{% load static %}
+
+{% block title %}Gallery Stok{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Gallery Stok Barang</h2>
+        <p class="text-muted mb-0">Pantau ketersediaan barang secara realtime.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge bg-success-subtle text-success border border-success-subtle">Stok Aman (> 5)</span>
+        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Stok Kritis (<= 5)</span>
+    </div>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% static 'img/default_product.jpg' as default_img %}
+
+<div class="row g-4">
+    {% for item in barang_list %}
+        <div class="col-md-3 col-sm-6">
+            <a href="{% url 'form_input' %}?edit_id={{ item.id }}" class="text-decoration-none">
+                <div class="card-modern h-100 p-0 overflow-hidden shadow-sm {% if item.stok <= 5 %}border border-danger border-2{% endif %}">
+                    
+                    <div class="position-absolute top-0 end-0 m-3" style="z-index: 2;">
+
+                        {% if item.stok <= 5 %}
+                            <span class="badge bg-danger text-white shadow-sm px-3 py-2 rounded-pill">
+                                <span class="material-symbols-outlined align-middle fs-6 me-1">warning</span>
+                                Sisa: <strong>{{ item.stok }}</strong>
+                            </span>
+                        {% else %}
+                            <span class="badge bg-white text-dark shadow-sm border px-3 py-2 rounded-pill">
+                                Stok: <strong>{{ item.stok }}</strong>
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Gambar Produk -->
+                    <div style="height: 200px; overflow: hidden; background-color: #f8f9fa;">
+                        <img src="{% get_static_prefix %}{{ item.img }}" 
+                             class="w-100 h-100 object-fit-cover" 
+                             alt="{{ item.nama }}"
+                             onerror="this.onerror=null;this.src='{{ default_img }}';">
+                    </div>
+                    
+                    <div class="card-body text-center p-4">
+                        <span class="badge bg-light text-secondary border mb-2">{{ item.kategori }}</span>
+                        
+                        <h5 class="card-title fw-bold text-dark mb-1 text-truncate" title="{{ item.nama }}">{{ item.nama }}</h5>
+                        
+                        <p class="card-text text-primary fw-bold fs-5 mb-2">Rp {{ item.harga_jual }}</p>
+                        
+                        <!-- INFO STOK BAWAH -->
+                        <div class="mb-3">
+                            {% if item.stok <= 5 %}
+                                <span class="badge bg-danger-subtle text-danger border border-danger px-3 py-1 rounded-pill w-100">
+                                    <span class="material-symbols-outlined align-middle fs-6 me-1">warning</span>
+                                    Sisa Stok: <strong>{{ item.stok }}</strong>
+                                </span>
+                            {% else %}
+                                <span class="badge bg-success-subtle text-success border border-success px-3 py-1 rounded-pill w-100">
+                                    <span class="material-symbols-outlined align-middle fs-6 me-1">inventory_2</span>
+                                    Stok: <strong>{{ item.stok }}</strong>
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div>
+                            <span class="btn btn-sm btn-light text-primary fw-bold w-100 border">
+                                <span class="material-symbols-outlined align-middle fs-6">edit</span> Update Stok
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center py-5">
+            <h4 class="text-muted fw-bold">Belum ada data barang.</h4>
+            <a href="{% url 'form_input' %}" class="btn btn-primary mt-2">Input Barang Sekarang</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
